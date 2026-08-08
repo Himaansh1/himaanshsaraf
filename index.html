@@ -1026,32 +1026,6 @@
   .contact-btn svg { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
   .contact-btn:hover svg { transform: translateX(3px); }
 
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .rise { animation: none; }
-    .caret { animation: none; }
-    /* NOTE: the heading underline, timeline dots and nav underline are handled
-       in a second block further down, after their base rules — putting them
-       here would do nothing, since @media adds no specificity and the later
-       plain rule would win. */
-    .hero-avatar, .contact-btn svg { transition: none; }
-    .hero-avatar:hover { transform: none; }
-    .contact-btn:hover svg { transform: none; }
-    .projects-grid .reveal, .goals-grid .reveal, .gallery-grid .reveal,
-    .skill-groups .reveal { transition-delay: 0s !important; }
-    .project:hover { transform: none; }
-    .btn-solid:hover, .btn-ghost:hover { transform: none; }
-    .chip { animation: none; }
-    .chip:hover { transform: none; }
-    .bubble-panel { animation: none; }
-    .tap-hint { animation: none; opacity: .8; }
-    .quote-card:hover { transform: none; }
-    .tl-item:hover .tl-content { transform: none; }
-    .grad-text { animation: none; }
-    /* .reveal is handled after its base rule below — a media query declared
-       before the plain rule would lose, since @media adds no specificity. */
-  }
-
   /* ── Scroll progress bar ──────────────────────────────────────── */
   .scroll-progress {
     position: fixed;
@@ -1142,14 +1116,6 @@
   }
   .nav a:not(.nav-name):hover::after,
   .nav a.is-active::after { transform: scaleX(1); transform-origin: left; }
-  /* Must follow every rule it overrides to actually take effect. */
-  @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; transition: none; }
-    /* Show the finished state outright rather than animating into it. */
-    h2.reveal::after { transition: none; transform: translateX(-50%) scaleX(1); }
-    .tl-dot { transition: none; transform: scale(1); }
-    .nav a:not(.nav-name)::after { transition: none; }
-  }
 
   /* ── Magnetic cursor ──────────────────────────────────────────
      Two-part cursor (dot + trailing ring) that floats toward the
@@ -1192,11 +1158,12 @@
       width: 34px; height: 34px;
       border: 1px solid var(--accent2);
       box-shadow: 0 0 18px var(--glow);
-      transition: width .25s cubic-bezier(.2,.7,.2,1), height .25s cubic-bezier(.2,.7,.2,1),
-                  background-color .25s ease, box-shadow .25s ease, opacity .2s ease;
+      /* The swell is done with scale() inside the transform the script already
+         writes each frame. Animating width/height instead would force a layout
+         recalculation on every frame of the hover. */
+      transition: background-color .25s ease, box-shadow .25s ease, opacity .2s ease;
     }
     .cursor-ring.is-hover {
-      width: 58px; height: 58px;
       background: color-mix(in srgb, var(--accent2) 14%, transparent);
       box-shadow: 0 0 32px var(--glow);
     }
@@ -1212,6 +1179,47 @@
     body.lightbox-open.has-cursor a,
     body.lightbox-open.has-cursor button { cursor: auto; }
     body.lightbox-open.has-cursor .lightbox-close { cursor: pointer; }
+  }
+
+  /* ── Reduced motion ───────────────────────────────────────────────
+     Deliberately the LAST block in this stylesheet. Media queries add no
+     specificity, so a reduced-motion rule placed above the rule it overrides
+     silently does nothing — a trap this file fell into twice. Keeping every
+     one of them here, at the end, means new animations added anywhere above
+     are switched off correctly without depending on where they were written. */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    /* Entrance and looping animations */
+    .rise { animation: none; }
+    .caret { animation: none; }
+    .chip { animation: none; }
+    .grad-text { animation: none; }
+    .bubble-panel { animation: none; }
+    .tap-hint { animation: none; opacity: .8; }
+    .egg-spin { animation: none; }
+
+    /* Scroll reveal: show everything outright */
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .projects-grid .reveal, .goals-grid .reveal, .gallery-grid .reveal,
+    .skill-groups .reveal, .quotes-grid .reveal { transition-delay: 0s; }
+
+    /* Decorative reveals jump to their finished state */
+    h2.reveal::after { transition: none; transform: translateX(-50%) scaleX(1); }
+    .tl-dot { transition: none; transform: scale(1); }
+    .nav a:not(.nav-name)::after { transition: none; }
+
+    /* Hover movement */
+    .project:hover, .quote-card:hover, .goal-card:hover,
+    .btn-solid:hover, .btn-ghost:hover, .chip:hover,
+    .art-item:hover, .contact-btn:hover { transform: none; }
+    .tl-item:hover .tl-content { transform: none; }
+    .art-item:hover img { transform: none; }
+    .hero-avatar, .contact-btn svg { transition: none; }
+    .hero-avatar:hover { transform: none; }
+    .contact-btn:hover svg { transform: none; }
+    .lightbox-close:hover { transform: none; }
+    .egg-toast { transition: none; }
   }
 </style>
 
@@ -1848,6 +1856,7 @@
     var ring = document.querySelector(".cursor-ring");
     var mouseX = 0, mouseY = 0;
     var ringX = 0, ringY = 0;
+    var ringScale = 1, ringScaleTarget = 1;   // 58px/34px = ~1.7 when hovering
     var started = false;
 
     var body = document.body;
@@ -1896,13 +1905,18 @@
         running = false;
         return;
       }
-      var dx = mouseX - ringX, dy = mouseY - ringY;
+      var dx = mouseX - ringX, dy = mouseY - ringY, ds = ringScaleTarget - ringScale;
       // Higher factor = the ring catches up faster. 0.16 trailed far enough
       // behind the pointer to feel laggy rather than fluid.
       ringX += dx * 0.28;
       ringY += dy * 0.28;
-      ring.style.transform = "translate(" + ringX + "px," + ringY + "px) translate(-50%,-50%)";
-      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) { running = false; return; }
+      ringScale += ds * 0.2;   // swell/shrink eased here, not via width/height
+      ring.style.transform =
+        "translate(" + ringX + "px," + ringY + "px) translate(-50%,-50%) scale(" + ringScale + ")";
+      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25 && Math.abs(ds) < 0.004) {
+        running = false;
+        return;
+      }
       requestAnimationFrame(tick);
     }
 
@@ -1914,6 +1928,8 @@
       function measure() { rect = el.getBoundingClientRect(); rectAt = window.scrollY; }
       el.addEventListener("mouseenter", function () {
         ring.classList.add("is-hover");
+        ringScaleTarget = 1.7;
+        startTick();               // ease the swell even if the pointer is still
         el.classList.add("is-pulling");
         measure();
       });
@@ -1925,6 +1941,8 @@
       });
       el.addEventListener("mouseleave", function () {
         ring.classList.remove("is-hover");
+        ringScaleTarget = 1;
+        startTick();
         el.classList.remove("is-pulling");   // restore the transition first...
         el.style.transform = "";             // ...so this glides back to rest
         rect = null;
