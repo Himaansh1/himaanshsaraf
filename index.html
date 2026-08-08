@@ -1786,17 +1786,35 @@
   // Theme toggle: follows your device setting by default; the button overrides it.
   (function () {
     var root = document.documentElement;
+    var btn = document.getElementById("theme-btn");
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
     var saved = null;
     try { saved = localStorage.getItem("theme"); } catch (e) {}
     if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
 
-    document.getElementById("theme-btn").addEventListener("click", function () {
-      var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      var current = root.getAttribute("data-theme") || (systemDark ? "dark" : "light");
-      var next = current === "dark" ? "light" : "dark";
+    function current() {
+      return root.getAttribute("data-theme") || (systemDark.matches ? "dark" : "light");
+    }
+    // The label names what you'll GET, not what you're in — a button reading
+    // "Theme" gave no clue what it does or which mode you're currently in.
+    function syncLabel() {
+      var next = current() === "dark" ? "light" : "dark";
+      btn.textContent = next === "dark" ? "☾ Dark" : "☀ Light";
+      btn.setAttribute("aria-label", "Switch to " + next + " theme");
+    }
+    syncLabel();
+
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("theme", next); } catch (e) {}
+      syncLabel();
     });
+
+    // If no manual choice has been made, follow the device when it changes.
+    var onSystemChange = function () { if (!root.getAttribute("data-theme")) syncLabel(); };
+    if (systemDark.addEventListener) systemDark.addEventListener("change", onSystemChange);
+    else if (systemDark.addListener) systemDark.addListener(onSystemChange);
   })();
 
   // Magnetic floating cursor: a dot that tracks the pointer exactly and a
@@ -1823,6 +1841,7 @@
       mouseY = e.clientY;
       if (paused()) return;   // cursor is hidden behind the lightbox; skip the work
       dot.style.transform = "translate(" + mouseX + "px," + mouseY + "px) translate(-50%,-50%)";
+      startTick();            // wake the trailing ring if it had settled
       if (!started) {
         started = true;
         ringX = mouseX;
@@ -1843,21 +1862,32 @@
       }
     });
 
-    function tick() {
-      if (!paused()) {
-        // Higher factor = the ring catches up faster. 0.16 trailed far enough
-        // behind the pointer to feel laggy rather than fluid.
-        ringX += (mouseX - ringX) * 0.28;
-        ringY += (mouseY - ringY) * 0.28;
-        ring.style.transform = "translate(" + ringX + "px," + ringY + "px) translate(-50%,-50%)";
-      } else {
-        // Keep the ring parked on the pointer so it doesn't fly across the
-        // screen when the lightbox closes.
-        ringX = mouseX; ringY = mouseY;
-      }
+    // The loop stops once the ring has caught up with a stationary pointer, and
+    // mousemove restarts it. Previously it ran for the entire life of the page,
+    // burning a frame callback even with the mouse untouched.
+    var running = false;
+    function startTick() {
+      if (running) return;
+      running = true;
       requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+    function tick() {
+      if (paused()) {
+        // Park the ring on the pointer so it doesn't fly across the screen when
+        // the lightbox closes, and idle until something changes.
+        ringX = mouseX; ringY = mouseY;
+        running = false;
+        return;
+      }
+      var dx = mouseX - ringX, dy = mouseY - ringY;
+      // Higher factor = the ring catches up faster. 0.16 trailed far enough
+      // behind the pointer to feel laggy rather than fluid.
+      ringX += dx * 0.28;
+      ringY += dy * 0.28;
+      ring.style.transform = "translate(" + ringX + "px," + ringY + "px) translate(-50%,-50%)";
+      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) { running = false; return; }
+      requestAnimationFrame(tick);
+    }
 
     document.querySelectorAll(".magnetic").forEach(function (el) {
       // Measured once per hover rather than on every mousemove, but re-measured
