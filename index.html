@@ -2039,6 +2039,31 @@
     var lastTrigger = null;
     var openToken = 0;   // guards against a slow upgrade landing on a later image
     var pushedState = false;   // true while our own history entry is in place
+    var lockedAt = 0;          // scroll position captured when the lightbox opened
+
+    // `overflow: hidden` on the body does NOT reliably stop the page behind a
+    // modal from scrolling on mobile Safari — you can still drag the background
+    // around. Pinning the body with position:fixed does work; the negative top
+    // keeps the page visually where it was, and it's restored on close.
+    function lockScroll() {
+      lockedAt = window.scrollY || window.pageYOffset || 0;
+      var b = document.body.style;
+      b.position = "fixed";
+      b.top = (-lockedAt) + "px";
+      b.left = "0";
+      b.right = "0";
+      b.width = "100%";
+      b.overflow = "hidden";
+    }
+    function unlockScroll() {
+      var b = document.body.style;
+      b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = ""; b.overflow = "";
+      // Jump straight back — a smooth scroll here would visibly slide the page.
+      var prev = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, lockedAt);
+      document.documentElement.style.scrollBehavior = prev;
+    }
 
     function open(src, title, trigger) {
       lastTrigger = trigger || null;
@@ -2065,7 +2090,7 @@
       }
       lb.classList.add("is-open");
       lb.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
+      lockScroll();
       document.body.classList.add("lightbox-open");   // swaps back to the native cursor
       closeBtn.focus();                 // move focus into the dialog for keyboard users
     }
@@ -2076,7 +2101,7 @@
       lb.classList.remove("is-open");
       lb.setAttribute("aria-hidden", "true");
       img.removeAttribute("src");        // avoid a spurious request that img.src="" triggers
-      document.body.style.overflow = "";
+      unlockScroll();
       document.body.classList.remove("lightbox-open");
       if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }  // return focus to the opener
 
