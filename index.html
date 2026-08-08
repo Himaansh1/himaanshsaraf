@@ -105,6 +105,11 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
   html, body { overflow-x: hidden; max-width: 100%; }
+  /* Mobile polish: kill the grey flash that fires on every tap, and tell the
+     browser these controls don't need double-tap-to-zoom — that removes the
+     ~300ms delay some browsers add before a tap registers. */
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, .art-item, .chip-toggle, .menu-item { touch-action: manipulation; }
   @supports (overflow-x: clip) { html, body { overflow-x: clip; } }
   html { background: var(--bg); }
   /* The colour wash lives on its own fixed layer rather than on the body.
@@ -136,6 +141,7 @@
     transition: background-color .25s ease, color .25s ease;
   }
   img, svg { max-width: 100%; height: auto; }
+  .art-item img, .lightbox-fig img { -webkit-user-drag: none; user-select: none; }
   ::selection { background: var(--accent2); color: var(--accent-ink); }
 
   .grain {
@@ -185,7 +191,13 @@
   .wrap  { max-width: var(--measure); margin: 0 auto; padding: 0 1.5rem; }
   .wrap-wide { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem; }
 
-  section { padding: 4.5rem 0; border-top: 1px solid var(--line); }
+  section {
+    padding: 4.5rem 0;
+    border-top: 1px solid var(--line);
+    /* Stop the sticky header from covering a section's heading when you jump to
+       it from the nav — without this the eyebrow and title land underneath it. */
+    scroll-margin-top: 4.5rem;
+  }
 
   h2 {
     font-family: var(--font-display);
@@ -514,7 +526,7 @@
   }
   .menu-item:hover { border-color: var(--spot, var(--accent2)); transform: translateY(-1px); }
   .menu-item.is-active { background: var(--spot, var(--accent2)); color: var(--accent-ink); }
-  .bubble-desc {
+  .bubble-desc { transition: color .2s ease;
     font-family: var(--font-body);
     font-size: .92rem; line-height: 1.55;
     color: var(--ink-soft);
@@ -630,7 +642,7 @@
     backdrop-filter: blur(4px);
   }
   .lightbox.is-open { display: flex; }
-  .lightbox-fig { display: flex; flex-direction: column; align-items: center; gap: .8rem; max-width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .lightbox-fig { display: flex; flex-direction: column; align-items: center; gap: .8rem; max-width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .lightbox-fig img {
     max-width: 100%; max-height: 68vh;
     border-radius: .6rem;
@@ -1788,9 +1800,14 @@
     var root = document.documentElement;
     var btn = document.getElementById("theme-btn");
     var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    // Restore the saved theme FIRST — it must apply whether or not the toggle
+    // button is present, so the guard below can't be moved above this.
     var saved = null;
     try { saved = localStorage.getItem("theme"); } catch (e) {}
     if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+
+    // Everything past this point only drives the button, so bail if it's gone.
+    if (!btn) return;
 
     function current() {
       return root.getAttribute("data-theme") || (systemDark.matches ? "dark" : "light");
