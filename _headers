@@ -1,0 +1,14 @@
+# HTTP security headers.
+#
+# IMPORTANT: This file only does something on hosts that read it —
+# Netlify and Cloudflare Pages. It is IGNORED by GitHub Pages (which does
+# not support custom headers) and has no effect when you open index.html
+# directly from disk. The Content-Security-Policy is ALSO set as a <meta>
+# tag inside index.html, so CSP protection works everywhere regardless.
+
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()

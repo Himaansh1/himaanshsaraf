@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://himaansh1.github.io/himaanshsaraf/sitemap.xml
