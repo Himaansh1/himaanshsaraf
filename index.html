@@ -1413,9 +1413,9 @@
         <div class="skill-group reveal">
           <h3>Hobbies</h3>
           <div class="bubble-group">
-            <button class="chip chip-toggle" aria-expanded="false">Cycling · Gaming · Football<br>Painting &amp; Drawing</button>
+            <button class="chip chip-toggle" aria-expanded="false" aria-controls="hobbies-panel">Cycling · Gaming · Football<br>Painting &amp; Drawing</button>
             <span class="tap-hint">👆 Click for More Information</span>
-            <div class="bubble-panel" hidden>
+            <div class="bubble-panel" id="hobbies-panel" hidden>
               <div class="bubble-menu">
                 <button class="menu-item" data-desc="Long rides that clear my head and build the endurance I carry into everything else. Whether it's a quick spin around the block or a longer route, it's my favourite way to reset and think.">Cycling</button>
                 <button class="menu-item" data-desc="Quick thinking, strategy, and a bit of friendly competition that keep my mind sharp. I love the problem-solving side of games — reading a situation and adapting my plan on the fly.">Gaming</button>
@@ -1429,9 +1429,9 @@
         <div class="skill-group reveal">
           <h3>Tech &amp; Building</h3>
           <div class="bubble-group">
-            <button class="chip chip-toggle" aria-expanded="false">Software Design · Debugging · Computers</button>
+            <button class="chip chip-toggle" aria-expanded="false" aria-controls="tech-panel">Software Design · Debugging · Computers</button>
             <span class="tap-hint">👆 Click for More Information</span>
-            <div class="bubble-panel" hidden>
+            <div class="bubble-panel" id="tech-panel" hidden>
               <div class="bubble-menu">
                 <button class="menu-item" data-desc="Planning how a program should work before writing it, so all the pieces fit together cleanly. I enjoy sketching out the logic and structure of an idea before a single line of code goes down.">Software Design</button>
                 <button class="menu-item" data-desc="The detective work of finding why something breaks — patient, logical, and oddly satisfying. Tracking down a stubborn bug and finally fixing it is one of my favourite feelings.">Debugging</button>
@@ -1444,9 +1444,9 @@
         <div class="skill-group reveal">
           <h3>Academic Focus</h3>
           <div class="bubble-group">
-            <button class="chip chip-toggle" aria-expanded="false">NEET Preparation · Biology · Chemistry</button>
+            <button class="chip chip-toggle" aria-expanded="false" aria-controls="academics-panel">NEET Preparation · Biology · Chemistry</button>
             <span class="tap-hint">👆 Click for More Information</span>
-            <div class="bubble-panel" hidden>
+            <div class="bubble-panel" id="academics-panel" hidden>
               <div class="bubble-menu">
                 <button class="menu-item" data-desc="The national medical entrance exam I'm working toward — my main academic goal. It takes consistency and discipline, and every day of study is a step closer to becoming a doctor.">NEET Preparation</button>
                 <button class="menu-item" data-desc="The study of life and the human body — the foundation of the medicine I want to practice. It's my favourite subject; understanding how the body works never stops amazing me.">Biology</button>
@@ -1459,9 +1459,9 @@
         <div class="skill-group reveal">
           <h3>Soft Skills</h3>
           <div class="bubble-group">
-            <button class="chip chip-toggle" aria-expanded="false">Team Management · Leadership · Time Management<br>Problem Solving · Adaptability · Communication<br>Critical Thinking · Creativity</button>
+            <button class="chip chip-toggle" aria-expanded="false" aria-controls="soft-skills-panel">Team Management · Leadership · Time Management<br>Problem Solving · Adaptability · Communication<br>Critical Thinking · Creativity</button>
             <span class="tap-hint">👆 Click for More Information</span>
-            <div class="bubble-panel" hidden>
+            <div class="bubble-panel" id="soft-skills-panel" hidden>
               <div class="bubble-menu">
                 <button class="menu-item" data-desc="Coordinating people toward a shared goal without losing sight of each individual. Scouting and football both taught me how to bring a group together and keep everyone moving forward.">Team Management</button>
                 <button class="menu-item" data-desc="Setting direction, taking responsibility, and helping a group do its best work. I try to lead by example and make sure everyone feels heard along the way.">Leadership</button>
@@ -1788,10 +1788,10 @@
   // successful load — on failure nothing happens and the embedded copy stays
   // put, so a missing folder never shows a broken image. Probing with a
   // separate Image also means the swap comes from cache, with no flash.
-  window.upgradeImage = function (path, onDone) {
+  window.upgradeImage = function (path, onDone, onFail) {
     var probe = new Image();
     probe.onload = function () { onDone(path); };
-    probe.onerror = function () { /* folder missing — keep the embedded copy */ };
+    probe.onerror = function () { if (onFail) onFail(); };   // caller decides
     probe.src = path;
   };
 
@@ -2196,12 +2196,24 @@
     lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { close(); return; }
-      // Keep Tab inside the dialog while it's open, so focus can't wander onto
-      // the page behind the overlay (where it would be invisible). The close
-      // button is the only focusable control in here.
+      // Keep Tab inside the dialog so focus can't wander onto the page behind
+      // the overlay, where it would be invisible. This cycles through whatever
+      // is focusable rather than pinning to the close button, so adding a
+      // download or next/prev control later won't silently break the trap.
       if (e.key === "Tab" && lb.classList.contains("is-open")) {
-        e.preventDefault();
-        closeBtn.focus();
+        var focusable = lb.querySelectorAll(
+          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) { e.preventDefault(); return; }
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
+        } else if (!lb.contains(document.activeElement)) {
+          e.preventDefault(); first.focus();   // focus had escaped already
+        }
       }
     });
   })();
@@ -2272,14 +2284,33 @@
     var imgs = document.querySelectorAll("img[data-art]");
     if (!imgs.length) return;
 
+    function dropCard(img) {
+      var card = img.closest(".art-card") || img;
+      card.remove();
+      // If that was the last one, take the whole section with it.
+      var section = document.getElementById("gallery");
+      if (section && section.querySelectorAll(".art-item").length === 0) {
+        section.hidden = true;
+        var navLink = document.getElementById("nav-gallery");
+        if (navLink) navLink.hidden = true;
+      }
+    }
+
     function fill(img) {
       var key = img.getAttribute("data-art");
       if (!key) return;
       var data = window.embeddedImage(key);
       if (data) { img.src = data; }        // show the built-in copy immediately
       img.removeAttribute("data-art");
-      // then quietly try for the sharper file
-      window.upgradeImage("art/" + key + ".jpg", function (path) { img.src = path; });
+      // Then quietly try for the sharper file. If there was no embedded copy
+      // AND the file is missing too, the tile has nothing to show — drop it.
+      // Without this it would sit there as an empty box: with no src ever set,
+      // the img fires no error event, so the usual cleanup never runs.
+      window.upgradeImage(
+        "art/" + key + ".jpg",
+        function (path) { img.src = path; },
+        function () { if (!data) dropCard(img); }
+      );
     }
 
     function start() {
