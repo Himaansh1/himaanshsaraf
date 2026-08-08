@@ -1939,6 +1939,23 @@
     update();
   })();
 
+  // "Back to top" and the logo should land at the very top of the page. Both
+  // point at #top, which is <main> — and <main> starts below the header, so an
+  // anchor jump stops short and leaves the HS badge cut off. Scroll to 0 and
+  // drop the #top hash so the URL stays clean.
+  (function () {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll('a[href="#top"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        try {
+          history.replaceState(null, "", location.pathname + location.search);
+        } catch (err) {}
+      });
+    });
+  })();
+
   // Reveal sections and cards as they scroll into view.
   (function () {
     var items = document.querySelectorAll(".reveal");
