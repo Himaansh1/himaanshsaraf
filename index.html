@@ -2038,9 +2038,16 @@
 
     var lastTrigger = null;
     var openToken = 0;   // guards against a slow upgrade landing on a later image
+    var pushedState = false;   // true while our own history entry is in place
+
     function open(src, title, trigger) {
       lastTrigger = trigger || null;
       var token = ++openToken;
+      // Add a history entry so the phone's back button closes the image instead
+      // of leaving the site. Popping it is what triggers close() below.
+      if (!pushedState) {
+        try { history.pushState({ lightbox: true }, ""); pushedState = true; } catch (e) {}
+      }
       img.src = resolveSrc(src);   // built-in copy shows instantly
       // Then reach for the full-quality file; if it isn't there, nothing changes.
       if (src && src.indexOf("data:") !== 0) {
@@ -2062,7 +2069,9 @@
       document.body.classList.add("lightbox-open");   // swaps back to the native cursor
       closeBtn.focus();                 // move focus into the dialog for keyboard users
     }
-    function close() {
+    // fromPopState is true when the browser's back button got us here, in which
+    // case our history entry is already gone and must not be popped again.
+    function close(fromPopState) {
       if (!lb.classList.contains("is-open")) return;
       lb.classList.remove("is-open");
       lb.setAttribute("aria-hidden", "true");
@@ -2070,7 +2079,19 @@
       document.body.style.overflow = "";
       document.body.classList.remove("lightbox-open");
       if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }  // return focus to the opener
+
+      if (pushedState) {
+        pushedState = false;
+        // Closing via the ✕, Escape or a tap outside leaves our entry sitting in
+        // history — step back over it so one more Back press exits the site
+        // normally rather than re-opening nothing.
+        if (!fromPopState) { try { history.back(); } catch (e) {} }
+      }
     }
+
+    window.addEventListener("popstate", function () {
+      if (lb.classList.contains("is-open")) close(true);
+    });
 
     // Certificate buttons and artwork tiles both open in this lightbox.
     document.querySelectorAll(".cert-btn, .art-item").forEach(function (btn) {
@@ -2080,7 +2101,9 @@
         open(btn.getAttribute("data-cert"), btn.getAttribute("data-title"), btn);
       });
     });
-    closeBtn.addEventListener("click", close);
+    // Wrapped, not passed directly: a listener hands close() the click event,
+    // which would arrive as a truthy `fromPopState` and skip the history step.
+    closeBtn.addEventListener("click", function () { close(); });
     lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { close(); return; }
