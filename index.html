@@ -49,6 +49,12 @@
     --accent:    #1B6B54;   /* deep pine   — medicine    */
     --accent2:   #2F6FEA;   /* electric blue — tech      */
     --accent3:   #E2703A;   /* warm amber  — art/energy  */
+    /* Darker variants used ONLY where these colours are small text. The bright
+       originals above stay for gradients, borders, fills and medals; at body
+       size they sit below the 4.5:1 WCAG AA threshold on cream (blue 3.76:1,
+       amber 2.6:1), which is hard to read on a phone in daylight. */
+    --accent2-text: #2558BE; /* 5.35:1 on --bg */
+    --accent3-text: #9E4820; /* 5.06:1 on --bg */
     --accent-ink:#FFFFFF;   /* text on accent           */
     --chip:      #EAE2D0;   /* quiet chip fill          */
     --line:      #DED2B8;   /* hairlines                */
@@ -71,6 +77,10 @@
       --accent:    #5FC7A0;
       --accent2:   #7FA8FF;
       --accent3:   #FFB07A;
+      /* On the dark ground these already clear AA (8:1+), so no darker
+         variant is needed — they simply mirror the accents. */
+      --accent2-text: #7FA8FF;
+      --accent3-text: #FFB07A;
       --accent-ink:#0E1512;
       --chip:      #211B12;
       --line:      #2B2418;
@@ -84,6 +94,8 @@
     --accent:    #1B6B54;
     --accent2:   #2F6FEA;
     --accent3:   #E2703A;
+    --accent2-text: #2558BE;
+    --accent3-text: #9E4820;
     --accent-ink:#FFFFFF;
     --chip:      #EAE2D0;
     --line:      #DED2B8;
@@ -96,6 +108,8 @@
     --accent:    #5FC7A0;
     --accent2:   #7FA8FF;
     --accent3:   #FFB07A;
+    --accent2-text: #7FA8FF;
+    --accent3-text: #FFB07A;
     --accent-ink:#0E1512;
     --chip:      #211B12;
     --line:      #2B2418;
@@ -247,7 +261,7 @@
     color: var(--ink-soft);
   }
   .nav a:not(.nav-name):hover { color: var(--accent); }
-  .nav a.is-active { color: var(--accent2); font-weight: 500; }
+  .nav a.is-active { color: var(--accent2-text); font-weight: 500; }
   #theme-btn {
     font-family: var(--font-mono); font-size: .8rem;
     background: none; border: 1px solid var(--line);
@@ -316,7 +330,7 @@
     box-shadow: 0 10px 28px -12px var(--glow);
   }
   .btn-solid:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px var(--glow); }
-  .btn-ghost { color: var(--accent2); border-color: var(--accent2); }
+  .btn-ghost { color: var(--accent2-text); border-color: var(--accent2); }
   .btn-ghost:hover { background: var(--accent2); color: var(--accent-ink); transform: translateY(-2px); }
 
   .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
@@ -407,16 +421,16 @@
     font-weight: 700;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--spot, var(--accent2));
+    color: var(--spot-text, var(--accent2-text));
     margin-bottom: .3rem;
   }
-  .quote-card:nth-child(3n+1) { --spot: var(--accent); }
+  .quote-card:nth-child(3n+1) { --spot: var(--accent); --spot-text: var(--accent); }
   .quote-card:nth-child(3n+1)::before { color: var(--accent); }
   .quote-card:nth-child(3n+1):hover { border-color: var(--accent); }
-  .quote-card:nth-child(3n+2) { --spot: var(--accent2); }
+  .quote-card:nth-child(3n+2) { --spot: var(--accent2); --spot-text: var(--accent2-text); }
   .quote-card:nth-child(3n+2)::before { color: var(--accent2); }
   .quote-card:nth-child(3n+2):hover { border-color: var(--accent2); }
-  .quote-card:nth-child(3n) { --spot: var(--accent3); }
+  .quote-card:nth-child(3n) { --spot: var(--accent3); --spot-text: var(--accent3-text); }
   .quote-card:nth-child(3n)::before { color: var(--accent3); }
   .quote-card:nth-child(3n):hover { border-color: var(--accent3); }
   .quotes-grid .reveal:nth-child(2) { transition-delay: .04s; }
@@ -457,17 +471,17 @@
   }
 
   /* Bubble color per group/card position (green → blue → amber). */
-  .project:nth-child(3n+1), .skill-group:nth-child(3n+1) { --spot: var(--accent); }
-  .project:nth-child(3n+2), .skill-group:nth-child(3n+2) { --spot: var(--accent2); }
-  .project:nth-child(3n), .skill-group:nth-child(3n) { --spot: var(--accent3); }
+  .project:nth-child(3n+1), .skill-group:nth-child(3n+1) { --spot: var(--accent); --spot-text: var(--accent); }
+  .project:nth-child(3n+2), .skill-group:nth-child(3n+2) { --spot: var(--accent2); --spot-text: var(--accent2-text); }
+  .project:nth-child(3n), .skill-group:nth-child(3n) { --spot: var(--accent3); --spot-text: var(--accent3-text); }
   .skill-group:nth-child(3n+1) .chip, .project:nth-child(3n+1) .chip {
     color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent);
   }
   .skill-group:nth-child(3n+2) .chip, .project:nth-child(3n+2) .chip {
-    color: var(--accent2); border-color: color-mix(in srgb, var(--accent2) 30%, transparent); animation-delay: -1.5s;
+    color: var(--accent2-text); border-color: color-mix(in srgb, var(--accent2) 30%, transparent); animation-delay: -1.5s;
   }
   .skill-group:nth-child(3n) .chip, .project:nth-child(3n) .chip {
-    color: var(--accent3); border-color: color-mix(in srgb, var(--accent3) 30%, transparent); animation-delay: -3s;
+    color: var(--accent3-text); border-color: color-mix(in srgb, var(--accent3) 30%, transparent); animation-delay: -3s;
   }
 
   /* Interactive interest bubbles */
@@ -495,7 +509,7 @@
   .tap-hint {
     font-family: var(--font-mono); font-size: .72rem;
     letter-spacing: .02em;
-    color: var(--spot, var(--accent2));
+    color: var(--spot-text, var(--accent2-text));
     animation: tap-pulse 2s ease-in-out infinite;
   }
   @keyframes tap-pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
@@ -623,7 +637,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     box-sizing: border-box;
     font-family: var(--font-mono); font-size: .74rem; font-weight: 500;
-    color: var(--spot, var(--accent2));
+    color: var(--spot-text, var(--accent2-text));
     background: none;
     border: 1px solid currentColor;
     padding: 0 .9rem; border-radius: 999px;
@@ -869,7 +883,7 @@
   .goals-note {
     margin-top: 1.8rem;
     font-family: var(--font-display); font-style: italic;
-    font-size: 1.15rem; color: var(--accent2);
+    font-size: 1.15rem; color: var(--accent2-text);
   }
 
   /* Same reasoning as the achievements grid — tablets sit at 768–820px. */
