@@ -1766,7 +1766,10 @@
 </a>
 
 <!-- Certificate lightbox -->
-<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Certificate viewer">
+<!-- aria-labelledby, not aria-label: the caption holds the actual title, so a
+     screen reader announces "Mountain Lake — charcoal sketch" on open rather
+     than a generic label that never changes. -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-cap">
   <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
   <figure class="lightbox-fig">
     <!-- No src="" here: an empty src makes browsers re-request the page URL. -->
@@ -1845,8 +1848,17 @@
 
     btn.addEventListener("click", function () {
       var next = current() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
+      var systemIs = systemDark.matches ? "dark" : "light";
+      if (next === systemIs) {
+        // Toggling back to whatever the device is set to drops the override, so
+        // the site follows the system again. Without this, one tap would lock
+        // the theme forever and later system changes would be ignored.
+        root.removeAttribute("data-theme");
+        try { localStorage.removeItem("theme"); } catch (e) {}
+      } else {
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      }
       syncLabel();
     });
 
@@ -2124,7 +2136,9 @@
         var cd = window.embeddedImage("cert-" + c[1]);
         if (cd) return cd;
       }
-      var a = /art\/(art-\d)\.jpg/.exec(src || "");
+      // \d+ not \d: with a single digit, "art-10.jpg" would match "art-1" and
+      // quietly resolve to the wrong painting once a tenth is added.
+      var a = /art\/(art-\d+)\.jpg/.exec(src || "");
       if (a) {
         var ad = window.embeddedImage(a[1]);
         if (ad) return ad;
