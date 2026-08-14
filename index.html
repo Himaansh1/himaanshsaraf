@@ -6,8 +6,15 @@
 <!-- Content-Security-Policy: restricts what the page may load, limiting XSS impact.
      Scoped to exactly what this site uses: its own files, inline CSS/JS, Google Fonts,
      and data: URIs (the SVG favicon + grain texture). 'unsafe-inline' is required
-     because all CSS/JS live inline in this file. Headers that browsers ignore in a
-     <meta> tag (X-Frame-Options, X-Content-Type-Options) are set in ./_headers instead. -->
+     because all CSS/JS live inline in this file.
+
+     This meta tag is the ONLY protection actually in force. ./_headers also sets
+     X-Frame-Options, X-Content-Type-Options and Referrer-Policy, but GitHub Pages
+     does not read that file — checked against the live server, and all three come
+     back absent. They would apply on Netlify or Cloudflare Pages. Clickjacking in
+     particular is therefore unmitigated here; frame-ancestors cannot help because
+     browsers ignore it inside a <meta> tag. Low risk for a static portfolio with
+     no logins or forms, but don't assume it's covered. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'">
 <title>Himaansh Saraf — Portfolio</title>
 <meta name="description" content="Personal portfolio of Himaansh Saraf — 9th grade student, NEET aspirant, and creative mind with a passion for art, sport, and technology.">
@@ -977,9 +984,9 @@
   }
 
   /* ── Responsive ────────────────────────────────────────────────
-     Tuned for phones, tablets, and laptops. Grids collapse, spacing
-     and type ease down, and the fixed background switches to scroll
-     on touch devices where fixed attachment renders poorly. */
+     Tuned for phones, tablets, and laptops. Grids collapse and spacing
+     and type ease down. (The background needs nothing here — it moved to
+     the fixed .bg-wash layer, which is viewport-sized on every device.) */
 
   /* Tablets & small laptops */
   @media (max-width: 900px) {
@@ -1801,7 +1808,7 @@
 
 <!-- Certificate lightbox -->
 <!-- aria-labelledby, not aria-label: the caption holds the actual title, so a
-     screen reader announces "Mountain Lake — charcoal sketch" on open rather
+     screen reader announces "Mountain Lake — Charcoal Sketch" on open rather
      than a generic label that never changes. -->
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-cap">
   <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
@@ -2478,8 +2485,11 @@
 
 <!-- ✦ Easter eggs — hidden surprises for the curious ✦ -->
 <style>
+  /* 1100 sits above the grain (900) but below the lightbox (1200). At an equal
+     1200 the pieces won and rained over an open certificate, because they're
+     appended to <body> after the lightbox markup and DOM order breaks the tie. */
   .egg-piece {
-    position: fixed; top: -8vh; z-index: 1200; pointer-events: none;
+    position: fixed; top: -8vh; z-index: 1100; pointer-events: none;
     will-change: transform, opacity; animation: egg-fall linear forwards;
   }
   @keyframes egg-fall { to { transform: translateY(118vh) rotate(var(--spin, 360deg)); opacity: 0; } }
