@@ -58,6 +58,12 @@
     --accent-ink:#FFFFFF;   /* text on accent           */
     --chip:      #EAE2D0;   /* quiet chip fill          */
     --line:      #DED2B8;   /* hairlines                */
+    /* Strength of the background colour wash — one pair of knobs for both
+       themes. Tune here if the tint ever reads too strong; the wash geometry
+       (see .bg-wash) is viewport-scaled, so a change lands identically on a
+       phone and a laptop. */
+    --wash-cool: 16%;
+    --wash-warm: 14%;
     --gradient:  linear-gradient(120deg, var(--accent), var(--accent2) 55%, var(--accent3));
     --glow:      color-mix(in srgb, var(--accent2) 35%, transparent);
 
@@ -131,7 +137,14 @@
      fixed backgrounds stutter badly when scrolling on phones — but switching
      to `scroll` sized the gradients against the whole document instead, so on
      a long page they stretched into odd bands. A fixed element keeps them
-     viewport-sized everywhere and composites cheaply. */
+     viewport-sized everywhere and composites cheaply.
+
+     The radii are `max(rem, vw)` rather than plain rem. A flat 55rem is 880px
+     on every device: ~226% of a phone's width (you see only the gradient's
+     even core) but ~58% of a laptop's (you see three separate blobs with bare
+     background between them). The vw floor lets the wash grow with the
+     viewport, so the composition reads the same at every width; the rem term
+     keeps phones exactly as they were. */
   .bg-wash {
     position: fixed;
     inset: 0;
@@ -139,9 +152,9 @@
     pointer-events: none;
     background:
       radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 0) 0 0/24px 24px,
-      radial-gradient(55rem 55rem at 12% -8%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%),
-      radial-gradient(48rem 48rem at 100% 10%, color-mix(in srgb, var(--accent3) 14%, transparent), transparent 60%),
-      radial-gradient(52rem 52rem at 50% 115%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+      radial-gradient(max(55rem, 220vw) max(55rem, 220vw) at 12% -8%, color-mix(in srgb, var(--accent2) var(--wash-cool), transparent), transparent 60%),
+      radial-gradient(max(48rem, 192vw) max(48rem, 192vw) at 100% 10%, color-mix(in srgb, var(--accent3) var(--wash-warm), transparent), transparent 60%),
+      radial-gradient(max(52rem, 208vw) max(52rem, 208vw) at 50% 115%, color-mix(in srgb, var(--accent) var(--wash-warm), transparent), transparent 60%),
       var(--bg);
   }
   body {
