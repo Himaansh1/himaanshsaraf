@@ -3,7 +3,7 @@
 Personal portfolio site for **Himaansh Saraf** — a 9th grade student preparing for NEET
 with the goal of becoming a doctor.
 
-🔗 **Live site:** _(add your GitHub Pages link here once it's deployed)_
+🔗 **Live site:** https://himaansh1.github.io/himaanshsaraf/
 
 ## About the site
 
@@ -15,7 +15,7 @@ A single-page portfolio covering:
 - **Interests** — hobbies, tech, academics, and soft skills in interactive bubbles
 - **Achievements** — art exams, four international Olympiad medals (with certificates),
   COP26–28 participation, and scouting
-- **Gallery** — artwork _(appears automatically once images are added to `art/`)_
+- **Gallery** — nine paintings and sketches, each with a note on why it was made
 - **Journey** — a timeline of how he got here
 - **The Road Ahead** — NEET, medical school, and becoming a doctor
 - **Contact** — email and phone
@@ -32,16 +32,19 @@ Notable details:
 - Certificate lightbox with keyboard and screen-reader support
 - Fully responsive across phones, tablets, and laptops
 - Respects `prefers-reduced-motion` throughout
-- Certificate images are embedded as data URIs, so the page works standalone
+- Every image ships twice: a compact copy embedded in the HTML shows instantly,
+  then the full-quality file from `art/` or `certificates/` is swapped in once it
+  loads. If those folders are missing, the embedded copies simply stay.
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `index.html` | The complete site — markup, styles, scripts, and embedded certificates |
-| `og-image.png` | Social share preview card (WhatsApp, X, etc.) |
-| `certificates/` | Full-resolution certificate originals (backup; the site embeds its own copies) |
-| `art/` | Artwork images — add `art-1.jpg` … `art-6.jpg` to switch the Gallery on |
+| `index.html` | The complete site — markup, styles, scripts, and embedded images |
+| `og-image.jpg` | Social share preview card (WhatsApp, X, etc.) |
+| `certificates/` | Full-resolution Olympiad certificates (`ifeo`/`ifso`/`ifco`/`ifmo`.jpg) |
+| `art/` | Full-resolution artwork, `art-1.jpg` … `art-9.jpg` |
+| `sitemap.xml`, `robots.txt` | Search-engine indexing |
 | `_headers` | HTTP security headers (applies on Netlify/Cloudflare Pages; ignored by GitHub Pages) |
 
 ## Running it
@@ -50,9 +53,10 @@ Open `index.html` in any browser. That's it — there's nothing to install or bu
 
 ## Adding artwork
 
-Drop images into `art/` named `art-1.jpg` through `art-6.jpg`. The Gallery section and
-its nav link reveal themselves automatically; any missing slot is removed on its own,
-so there are never broken tiles.
+Add a `<figure class="art-card">` to the gallery grid in `index.html` pointing at
+`art/art-10.jpg`, and drop the file into `art/`. A tile whose image fails to load
+removes itself, and if every tile goes the section and its nav link hide too — so
+there are never broken images.
 
 ---
 
