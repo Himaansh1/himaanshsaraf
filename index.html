@@ -842,8 +842,10 @@
     transition: border-color .18s ease, transform .18s ease, box-shadow .25s ease;
   }
   .art-item img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: transform .35s ease, opacity .45s ease; }
-  /* The src is added by script after load, so this fades each tile in. */
-  .art-item img[src] { opacity: 1; }
+  /* Every img now carries a transparent placeholder src (valid HTML), so the
+     fade keys off data-art instead — that attribute is removed once the real
+     image has been injected. */
+  .art-item img:not([data-art]) { opacity: 1; }
   .art-item:hover { transform: translateY(-3px); box-shadow: 0 18px 32px -22px var(--glow); border-color: var(--accent3); }
   .art-item:hover img { transform: scale(1.06); }
   /* Titles stay visible rather than appearing on hover — touch devices never
@@ -1535,7 +1537,7 @@
             of students across dozens of countries — ranking among the very best in
             the world in Grade 8.</p>
           <div class="chips"><span class="chip">English<br>Silver Medal</span></div>
-          <button class="cert-btn" data-cert="certificates/ifeo.jpg" data-title="IFEO — Silver Medal Certificate">🏅 View Certificate</button>
+          <button class="cert-btn" data-src="certificates/ifeo.jpg" data-title="IFEO — Silver Medal Certificate">🏅 View Certificate</button>
         </div>
 
         <div class="project reveal">
@@ -1546,7 +1548,7 @@
             of students worldwide, a proud marker of the scientific foundation behind
             my dream of medicine.</p>
           <div class="chips"><span class="chip">Science<br>Silver Medal</span></div>
-          <button class="cert-btn" data-cert="certificates/ifso.jpg" data-title="IFSO — Silver Medal Certificate">🏅 View Certificate</button>
+          <button class="cert-btn" data-src="certificates/ifso.jpg" data-title="IFSO — Silver Medal Certificate">🏅 View Certificate</button>
         </div>
 
         <div class="project reveal">
@@ -1557,7 +1559,7 @@
             around the globe, proof that my love of computers holds its own on an
             international stage.</p>
           <div class="chips"><span class="chip">Computers<br>Silver Medal</span></div>
-          <button class="cert-btn" data-cert="certificates/ifco.jpg" data-title="IFCO — Silver Medal Certificate">🏅 View Certificate</button>
+          <button class="cert-btn" data-src="certificates/ifco.jpg" data-title="IFCO — Silver Medal Certificate">🏅 View Certificate</button>
         </div>
 
         <div class="project reveal">
@@ -1568,7 +1570,7 @@
             competitors worldwide, a global recognition of sharp problem-solving in
             Grade 8.</p>
           <div class="chips"><span class="chip">Mathematics<br>Bronze Medal</span></div>
-          <button class="cert-btn" data-cert="certificates/ifmo.jpg" data-title="IFMO — Bronze Medal Certificate">🏅 View Certificate</button>
+          <button class="cert-btn" data-src="certificates/ifmo.jpg" data-title="IFMO — Bronze Medal Certificate">🏅 View Certificate</button>
         </div>
 
         <div class="project reveal">
@@ -1694,39 +1696,39 @@
       <p class="interests-hint reveal">Pieces from my sketchbook and canvas — click any to view it full size.</p>
       <div class="gallery-grid">
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-1.jpg" data-meaning="Mountains are very close to my heart, and this one especially. I love how still they are, and building the whole scene out of nothing but charcoal shading let me sit with that stillness for a while." data-title="Mountain Lake — charcoal sketch"><img data-art="art-1" alt="Charcoal sketch of a cabin beside a mountain lake" loading="lazy" decoding="async"><span class="art-cap">Mountain Lake</span></button>
+          <button class="art-item" data-src="art/art-1.jpg" data-meaning="Mountains are very close to my heart, and this one especially. I love how still they are, and building the whole scene out of nothing but charcoal shading let me sit with that stillness for a while." data-title="Mountain Lake — charcoal sketch"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-1" alt="Charcoal sketch of a cabin beside a mountain lake" loading="lazy" decoding="async"><span class="art-cap">Mountain Lake</span></button>
           <figcaption class="art-note">Mountains are very close to my heart, and this one especially. I love how still they are, and building the whole scene out of nothing but charcoal shading let me sit with that stillness for a while.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-2.jpg" data-meaning="Blossom trees in Japan — that is what I had in mind here. A single tree in full bloom against the moon is an image I keep coming back to." data-title="Blossom Tree at Moonrise — acrylic"><img data-art="art-2" alt="Acrylic painting of a blossom tree on a cliff against a full moon" loading="lazy" decoding="async"><span class="art-cap">Blossom Tree at Moonrise</span></button>
+          <button class="art-item" data-src="art/art-2.jpg" data-meaning="Blossom trees in Japan — that is what I had in mind here. A single tree in full bloom against the moon is an image I keep coming back to." data-title="Blossom Tree at Moonrise — acrylic"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-2" alt="Acrylic painting of a blossom tree on a cliff against a full moon" loading="lazy" decoding="async"><span class="art-cap">Blossom Tree at Moonrise</span></button>
           <figcaption class="art-note">Blossom trees in Japan — that is what I had in mind here. A single tree in full bloom against the moon is an image I keep coming back to.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-3.jpg" data-meaning="Japan again, this time a grove of blossom trees under moonlight. I wanted those small bursts of red to glow against all that deep blue." data-title="Moonlit Grove — acrylic"><img data-art="art-3" alt="Acrylic painting of red blossoms in a moonlit forest" loading="lazy" decoding="async"><span class="art-cap">Moonlit Grove</span></button>
+          <button class="art-item" data-src="art/art-3.jpg" data-meaning="Japan again, this time a grove of blossom trees under moonlight. I wanted those small bursts of red to glow against all that deep blue." data-title="Moonlit Grove — acrylic"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-3" alt="Acrylic painting of red blossoms in a moonlit forest" loading="lazy" decoding="async"><span class="art-cap">Moonlit Grove</span></button>
           <figcaption class="art-note">Japan again, this time a grove of blossom trees under moonlight. I wanted those small bursts of red to glow against all that deep blue.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-4.jpg" data-meaning="I painted these because bluebirds are endangered. Putting them down on canvas felt like a small way of paying attention to something that might not always be around." data-title="Bluebirds in Blossom — acrylic"><img data-art="art-4" alt="Acrylic painting of two bluebirds on a blossoming branch" loading="lazy" decoding="async"><span class="art-cap">Bluebirds in Blossom</span></button>
+          <button class="art-item" data-src="art/art-4.jpg" data-meaning="I painted these because bluebirds are endangered. Putting them down on canvas felt like a small way of paying attention to something that might not always be around." data-title="Bluebirds in Blossom — acrylic"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-4" alt="Acrylic painting of two bluebirds on a blossoming branch" loading="lazy" decoding="async"><span class="art-cap">Bluebirds in Blossom</span></button>
           <figcaption class="art-note">I painted these because bluebirds are endangered. Putting them down on canvas felt like a small way of paying attention to something that might not always be around.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-5.jpg" data-meaning="Mountains again — I cannot seem to stay away from them. A cabin buried in snow with one warm light on is my idea of quiet." data-title="Winter Cabin — acrylic"><img data-art="art-5" alt="Acrylic painting of a snow-covered cabin by a stream at dusk" loading="lazy" decoding="async"><span class="art-cap">Winter Cabin</span></button>
+          <button class="art-item" data-src="art/art-5.jpg" data-meaning="Mountains again — I cannot seem to stay away from them. A cabin buried in snow with one warm light on is my idea of quiet." data-title="Winter Cabin — acrylic"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-5" alt="Acrylic painting of a snow-covered cabin by a stream at dusk" loading="lazy" decoding="async"><span class="art-cap">Winter Cabin</span></button>
           <figcaption class="art-note">Mountains again — I cannot seem to stay away from them. A cabin buried in snow with one warm light on is my idea of quiet.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-6.jpg" data-meaning="Messi is my idol. Football is where I first understood what real practice looks like, and painting him was my way of putting that on canvas." data-title="Lionel Messi — portrait study"><img data-art="art-6" alt="Painted portrait of Lionel Messi in a Barcelona shirt" loading="lazy" decoding="async"><span class="art-cap">Lionel Messi</span></button>
+          <button class="art-item" data-src="art/art-6.jpg" data-meaning="Messi is my idol. Football is where I first understood what real practice looks like, and painting him was my way of putting that on canvas." data-title="Lionel Messi — portrait study"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-6" alt="Painted portrait of Lionel Messi in a Barcelona shirt" loading="lazy" decoding="async"><span class="art-cap">Lionel Messi</span></button>
           <figcaption class="art-note">Messi is my idol. Football is where I first understood what real practice looks like, and painting him was my way of putting that on canvas.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-7.jpg" data-meaning="Another mountain, this time under a full night sky. The scale of it puts things in proportion for me." data-title="Starlit Peak — acrylic"><img data-art="art-7" alt="Acrylic painting of a starry night sky over a mountain and lake" loading="lazy" decoding="async"><span class="art-cap">Starlit Peak</span></button>
+          <button class="art-item" data-src="art/art-7.jpg" data-meaning="Another mountain, this time under a full night sky. The scale of it puts things in proportion for me." data-title="Starlit Peak — acrylic"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-7" alt="Acrylic painting of a starry night sky over a mountain and lake" loading="lazy" decoding="async"><span class="art-cap">Starlit Peak</span></button>
           <figcaption class="art-note">Another mountain, this time under a full night sky. The scale of it puts things in proportion for me.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-8.jpg" data-meaning="A character study, and a change of pace from all the landscapes. Not everything has to be serious." data-title="Olaf — character study"><img data-art="art-8" alt="Painting of the snowman Olaf on a blue background" loading="lazy" decoding="async"><span class="art-cap">Olaf</span></button>
+          <button class="art-item" data-src="art/art-8.jpg" data-meaning="A character study, and a change of pace from all the landscapes. Not everything has to be serious." data-title="Olaf — character study"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-8" alt="Painting of the snowman Olaf on a blue background" loading="lazy" decoding="async"><span class="art-cap">Olaf</span></button>
           <figcaption class="art-note">A character study, and a change of pace from all the landscapes. Not everything has to be serious.</figcaption>
         </figure>
         <figure class="art-card reveal">
-          <button class="art-item" data-cert="art/art-9.jpg" data-meaning="India's national bird — and nothing shows it off like the dance it breaks into when the first rains arrive. I crowded the flowers and leaves in close, because the peacock and its habitat are really one and the same." data-title="Peacock in the Rain — traditional design"><img data-art="art-9" alt="Stylised peacock dancing among pink flowers and leaves" loading="lazy" decoding="async"><span class="art-cap">Peacock in the Rain</span></button>
+          <button class="art-item" data-src="art/art-9.jpg" data-meaning="India's national bird — and nothing shows it off like the dance it breaks into when the first rains arrive. I crowded the flowers and leaves in close, because the peacock and its habitat are really one and the same." data-title="Peacock in the Rain — traditional design"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="art-9" alt="Stylised peacock dancing among pink flowers and leaves" loading="lazy" decoding="async"><span class="art-cap">Peacock in the Rain</span></button>
           <figcaption class="art-note">India's national bird — and nothing shows it off like the dance it breaks into when the first rains arrive. I crowded the flowers and leaves in close, because the peacock and its habitat are really one and the same.</figcaption>
         </figure>
       </div>
@@ -1741,11 +1743,11 @@
       <p class="reveal">Whether it's about art, football, code, or NEET prep — my inbox is open.</p>
       <div class="contact-links reveal">
         <a class="contact-btn magnetic" href="mailto:sarafhimaansh@gmail.com">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
           Email Me
         </a>
         <a class="contact-btn magnetic" href="tel:+917422001111">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           Call Me
         </a>
       </div>
@@ -1762,7 +1764,7 @@
 </footer>
 
 <a href="#top" class="back-to-top magnetic" aria-label="Back to top">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
 </a>
 
 <!-- Certificate lightbox -->
@@ -1773,7 +1775,7 @@
   <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
   <figure class="lightbox-fig">
     <!-- No src="" here: an empty src makes browsers re-request the page URL. -->
-    <img id="lightbox-img" alt="">
+    <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
     <figcaption id="lightbox-cap"></figcaption>
     <p class="lightbox-meaning" id="lightbox-meaning" hidden></p>
   </figure>
@@ -2210,7 +2212,7 @@
       if (!lb.classList.contains("is-open")) return;
       lb.classList.remove("is-open");
       lb.setAttribute("aria-hidden", "true");
-      img.removeAttribute("src");        // avoid a spurious request that img.src="" triggers
+      img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   // transparent 1x1: avoids both an empty src and a missing one
       unlockScroll();
       document.body.classList.remove("lightbox-open");
       if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }  // return focus to the opener
@@ -2231,9 +2233,9 @@
     // Certificate buttons and artwork tiles both open in this lightbox.
     document.querySelectorAll(".cert-btn, .art-item").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        // Both kinds carry their canonical path in data-cert; open() resolves
+        // Both kinds carry their full-size path in data-src; open() resolves
         // that to the embedded copy first, then upgrades from the folder.
-        open(btn.getAttribute("data-cert"), btn.getAttribute("data-title"), btn);
+        open(btn.getAttribute("data-src"), btn.getAttribute("data-title"), btn);
       });
     });
     // Wrapped, not passed directly: a listener hands close() the click event,
