@@ -735,6 +735,38 @@
     .lightbox-close { top: .5rem; right: .6rem; width: 2.4rem; height: 2.4rem; }
   }
 
+  /* Tap or click the image to switch between fit-to-screen and full size.
+     Pinch-zoom alone isn't enough here: the body is pinned with position:fixed
+     while the lightbox is open, so magnifying the browser's viewport leaves
+     nothing to drag and you're stuck looking at the middle of the picture until
+     you zoom back out. At full size the FIGURE scrolls instead, which makes
+     panning ordinary scrolling — reliable on every device, and pinch still
+     works on top of it. Declared after the phone block above so it wins there
+     too (two classes beat one, media queries add no specificity). */
+  .lightbox-fig img { cursor: zoom-in; }
+  .lightbox-fig.is-zoomed {
+    display: block;
+    width: 100%; height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lightbox-fig.is-zoomed img {
+    max-width: none; max-height: none;
+    width: auto; height: auto;
+    border-radius: 0;
+    cursor: zoom-out;
+  }
+  /* The caption and note would force the scroll area wider than the picture. */
+  .lightbox-fig.is-zoomed figcaption,
+  .lightbox-fig.is-zoomed .lightbox-meaning { display: none; }
+  .lightbox-hint {
+    font-family: var(--font-mono); font-size: .68rem;
+    color: rgba(255,255,255,.55);
+    letter-spacing: .04em;
+  }
+  .lightbox-fig.is-zoomed .lightbox-hint { display: none; }
+
   /* ── Journey timeline ──────────────────────────────────────────
      Central line on desktop with cards alternating left/right; on
      phones it collapses to a single line running down the left. */
@@ -1815,9 +1847,12 @@
   <figure class="lightbox-fig">
     <!-- A transparent 1x1 placeholder, not src="": an empty src makes browsers
          re-request the page URL, while omitting src entirely is invalid HTML. -->
-    <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+    <!-- tabindex so the zoom toggle is reachable by keyboard; it also joins the
+         focus trap automatically, since that selector already matches [tabindex]. -->
+    <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" tabindex="0">
     <figcaption id="lightbox-cap"></figcaption>
     <p class="lightbox-meaning" id="lightbox-meaning" hidden></p>
+    <span class="lightbox-hint">Click or tap the image to zoom · drag to move around</span>
   </figure>
 </div>
 
@@ -2158,6 +2193,7 @@
     var cap = document.getElementById("lightbox-cap");
     var meaningEl = document.getElementById("lightbox-meaning");
     var closeBtn = document.getElementById("lightbox-close");
+    var fig = lb.querySelector(".lightbox-fig");
 
     // Images are embedded in this file inside inert text/plain blocks, read out
     // only when needed. Falls back to the on-disk path if a block is missing.
@@ -2216,8 +2252,27 @@
       document.documentElement.style.scrollBehavior = prev;
     }
 
+    // Full size <-> fit to screen. Zoomed, the figure becomes the scroll
+    // container, so dragging pans the picture like any other scrollable area.
+    function setZoom(on) {
+      if (!fig) return;
+      fig.classList.toggle("is-zoomed", on);
+      if (on) {
+        // Start centred horizontally and at the top — for a portrait
+        // certificate that lands on the heading rather than a blank corner.
+        fig.scrollLeft = Math.max(0, (fig.scrollWidth - fig.clientWidth) / 2);
+        fig.scrollTop = 0;
+      }
+    }
+    function toggleZoom() { setZoom(!fig.classList.contains("is-zoomed")); }
+    img.addEventListener("click", toggleZoom);
+    img.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleZoom(); }
+    });
+
     function open(src, title, trigger) {
       lastTrigger = trigger || null;
+      setZoom(false);            // a new picture always starts fitted, never inheriting the last one's zoom
       var token = ++openToken;
       // Add a history entry so the phone's back button closes the image instead
       // of leaving the site. Popping it is what triggers close() below.
@@ -2251,6 +2306,7 @@
       if (!lb.classList.contains("is-open")) return;
       lb.classList.remove("is-open");
       lb.setAttribute("aria-hidden", "true");
+      setZoom(false);
       img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   // transparent 1x1: avoids both an empty src and a missing one
       unlockScroll();
       document.body.classList.remove("lightbox-open");
