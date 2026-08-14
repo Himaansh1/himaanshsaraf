@@ -735,46 +735,6 @@
     .lightbox-close { top: .5rem; right: .6rem; width: 2.4rem; height: 2.4rem; }
   }
 
-  /* Tap or click the image to switch between fit-to-screen and full size.
-     Pinch-zoom alone isn't enough here: the body is pinned with position:fixed
-     while the lightbox is open, so magnifying the browser's viewport leaves
-     nothing to drag and you're stuck looking at the middle of the picture until
-     you zoom back out. At full size the FIGURE scrolls instead, which makes
-     panning ordinary scrolling — reliable on every device, and pinch still
-     works on top of it. Declared after the phone block above so it wins there
-     too (two classes beat one, media queries add no specificity). */
-  .lightbox-fig img { cursor: zoom-in; }
-  .lightbox-fig.is-zoomed {
-    display: block;
-    width: 100%; height: 100%;
-    /* Essential, not tidying. This is a flex item of .lightbox, and flex items
-       default to min-width/min-height:auto — they refuse to shrink below their
-       content. With a 2975px image inside, the figure itself grew to 2975px and
-       spilled out of the lightbox, so `overflow: auto` had nothing to scroll and
-       the picture could not be moved at all. Zeroing the minimums lets the
-       figure stay viewport-sized and scroll internally. */
-    min-width: 0; min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .lightbox-fig.is-zoomed img {
-    max-width: none; max-height: none;
-    width: auto; height: auto;
-    border-radius: 0;
-    cursor: grab;
-  }
-  .lightbox-fig.is-zoomed.is-panning img { cursor: grabbing; }
-  /* The caption and note would force the scroll area wider than the picture. */
-  .lightbox-fig.is-zoomed figcaption,
-  .lightbox-fig.is-zoomed .lightbox-meaning { display: none; }
-  .lightbox-hint {
-    font-family: var(--font-mono); font-size: .68rem;
-    color: rgba(255,255,255,.55);
-    letter-spacing: .04em;
-  }
-  .lightbox-fig.is-zoomed .lightbox-hint { display: none; }
-
   /* ── Journey timeline ──────────────────────────────────────────
      Central line on desktop with cards alternating left/right; on
      phones it collapses to a single line running down the left. */
@@ -1855,12 +1815,9 @@
   <figure class="lightbox-fig">
     <!-- A transparent 1x1 placeholder, not src="": an empty src makes browsers
          re-request the page URL, while omitting src entirely is invalid HTML. -->
-    <!-- tabindex so the zoom toggle is reachable by keyboard; it also joins the
-         focus trap automatically, since that selector already matches [tabindex]. -->
-    <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" tabindex="0" draggable="false">
+    <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
     <figcaption id="lightbox-cap"></figcaption>
     <p class="lightbox-meaning" id="lightbox-meaning" hidden></p>
-    <span class="lightbox-hint">Click or tap the image to zoom · drag to move around</span>
   </figure>
 </div>
 
@@ -2201,7 +2158,6 @@
     var cap = document.getElementById("lightbox-cap");
     var meaningEl = document.getElementById("lightbox-meaning");
     var closeBtn = document.getElementById("lightbox-close");
-    var fig = lb.querySelector(".lightbox-fig");
 
     // Images are embedded in this file inside inert text/plain blocks, read out
     // only when needed. Falls back to the on-disk path if a block is missing.
@@ -2260,66 +2216,8 @@
       document.documentElement.style.scrollBehavior = prev;
     }
 
-    // Full size <-> fit to screen. Zoomed, the figure becomes the scroll
-    // container, so dragging pans the picture like any other scrollable area.
-    function setZoom(on) {
-      if (!fig) return;
-      fig.classList.toggle("is-zoomed", on);
-      if (on) {
-        // Start centred horizontally and at the top — for a portrait
-        // certificate that lands on the heading rather than a blank corner.
-        fig.scrollLeft = Math.max(0, (fig.scrollWidth - fig.clientWidth) / 2);
-        fig.scrollTop = 0;
-      }
-    }
-    function toggleZoom() { setZoom(!fig.classList.contains("is-zoomed")); }
-
-    // Drag to pan. A touch already scrolls the container natively, but a mouse
-    // does not — dragging inside a scrollable box does nothing on a laptop, so
-    // the "drag to move around" hint would be a lie there. This wires it up for
-    // pointer types that don't pan on their own.
-    var panning = false, dragged = false, startX = 0, startY = 0, startL = 0, startT = 0;
-    fig.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "touch") return;          // native scrolling is better
-      if (!fig.classList.contains("is-zoomed")) return;
-      panning = true; dragged = false;
-      startX = e.clientX; startY = e.clientY;
-      startL = fig.scrollLeft; startT = fig.scrollTop;
-      fig.classList.add("is-panning");
-      // Capture so the drag survives the pointer leaving the image or the window.
-      // Deliberately no preventDefault() here — on pointerdown it suppresses the
-      // compatibility mouse events, and the click that toggles zoom with it. The
-      // native image-drag is stopped by draggable="false" on the element instead.
-      try { fig.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    fig.addEventListener("pointermove", function (e) {
-      if (!panning) return;
-      var dx = e.clientX - startX, dy = e.clientY - startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragged = true;
-      fig.scrollLeft = startL - dx;
-      fig.scrollTop = startT - dy;
-    });
-    function endPan(e) {
-      if (!panning) return;
-      panning = false;
-      fig.classList.remove("is-panning");
-      try { fig.releasePointerCapture(e.pointerId); } catch (err) {}
-    }
-    fig.addEventListener("pointerup", endPan);
-    fig.addEventListener("pointercancel", endPan);
-
-    img.addEventListener("click", function () {
-      // A drag ends in a click too; without this, panning would zoom back out.
-      if (dragged) { dragged = false; return; }
-      toggleZoom();
-    });
-    img.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleZoom(); }
-    });
-
     function open(src, title, trigger) {
       lastTrigger = trigger || null;
-      setZoom(false);            // a new picture always starts fitted, never inheriting the last one's zoom
       var token = ++openToken;
       // Add a history entry so the phone's back button closes the image instead
       // of leaving the site. Popping it is what triggers close() below.
@@ -2353,7 +2251,6 @@
       if (!lb.classList.contains("is-open")) return;
       lb.classList.remove("is-open");
       lb.setAttribute("aria-hidden", "true");
-      setZoom(false);
       img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   // transparent 1x1: avoids both an empty src and a missing one
       unlockScroll();
       document.body.classList.remove("lightbox-open");
