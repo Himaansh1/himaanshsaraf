@@ -693,7 +693,16 @@
     backdrop-filter: blur(4px);
   }
   .lightbox.is-open { display: flex; }
-  .lightbox-fig { display: flex; flex-direction: column; align-items: center; gap: .8rem; max-width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  /* NO `overscroll-behavior: contain` here, deliberately. This element scrolls
+     (overflow-y) so long captions aren't cut off on a short screen — which means
+     a one-finger drag inside the lightbox is routed to it first. It reaches its
+     scroll limit straight away, and `contain` then stopped the gesture chaining
+     any further. Chrome on Android pans a pinch-zoomed page THROUGH that chain,
+     so containing it meant you could only move the picture while both fingers
+     were still down; lift them and it froze. Chaining is harmless here anyway —
+     the body is pinned with position:fixed while the lightbox is open, so there
+     is nothing behind it that can scroll. */
+  .lightbox-fig { display: flex; flex-direction: column; align-items: center; gap: .8rem; max-width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .lightbox-fig img {
     max-width: 100%; max-height: 68vh;
     border-radius: .6rem;
