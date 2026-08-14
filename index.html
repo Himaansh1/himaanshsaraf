@@ -346,7 +346,12 @@
   .btn-ghost { color: var(--accent2-text); border-color: var(--accent2); }
   .btn-ghost:hover { background: var(--accent2); color: var(--accent-ink); transform: translateY(-2px); }
 
-  .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  /* `backwards`, not `both`: the entrance needs the `from` state held during its
+     delay, but `forwards` would keep the animation applying `transform: none`
+     for the life of the page — which outranks and cancels .hero-avatar:hover.
+     The `to` state is the element's natural resting style anyway, so dropping
+     the forwards half changes nothing visually. */
+  .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) backwards; }
   .rise:nth-child(2) { animation-delay: .08s; }
   .rise:nth-child(3) { animation-delay: .16s; }
   .rise:nth-child(4) { animation-delay: .24s; }
@@ -478,9 +483,15 @@
     box-shadow: 0 10px 20px -12px var(--glow);
     animation-play-state: paused;
   }
+  /* Animates the independent `translate` property, NOT `transform`. An active
+     animation outranks normal author declarations, so a keyframe on `transform`
+     silently killed .chip:hover's lift — and pausing it doesn't help, because a
+     paused animation still applies its value. On separate properties the two
+     compose instead of fighting. Browsers without `translate` (pre-2022) simply
+     skip the float and keep the hover. */
   @keyframes bubble-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -4px; }
   }
 
   /* Bubble color per group/card position (green → blue → amber). */
@@ -642,6 +653,12 @@
      dead gap under every card without a certificate. */
   @media (min-width: 501px) {
     .projects-grid .project:not(:has(.cert-btn)) .chips { margin-bottom: calc(2.15rem + 1rem); }
+  }
+  /* Touch devices grow .cert-btn to a 2.75rem thumb target (see the tap-target
+     block below), so the reserved gap has to grow with it — otherwise the
+     bubbles drift ~10px out of line on a tablet held in portrait. */
+  @media (hover: none) and (min-width: 501px) {
+    .projects-grid .project:not(:has(.cert-btn)) .chips { margin-bottom: calc(2.75rem + 1rem); }
   }
   .cert-btn {
     align-self: center;
@@ -2095,6 +2112,11 @@
 
   // Cursor-following spotlight glow on cards.
   (function () {
+    // The glow only ever shows on :hover, so on a touch screen this listener
+    // does nothing visible — it just writes two custom properties (and forces a
+    // style recalc) for each pointermove the browser emits before it decides a
+    // touch is a scroll. Skip it where there's no hovering pointer.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     document.querySelectorAll(".project, .quote-card").forEach(function (card) {
       card.addEventListener("pointermove", function (e) {
         var r = card.getBoundingClientRect();
@@ -2167,6 +2189,7 @@
     var lastTrigger = null;
     var openToken = 0;   // guards against a slow upgrade landing on a later image
     var pushedState = false;   // true while our own history entry is in place
+    var backPending = false;   // true between our own history.back() and its popstate
     var lockedAt = 0;          // scroll position captured when the lightbox opened
 
     // `overflow: hidden` on the body does NOT reliably stop the page behind a
@@ -2175,6 +2198,13 @@
     // keeps the page visually where it was, and it's restored on close.
     function lockScroll() {
       lockedAt = window.scrollY || window.pageYOffset || 0;
+      // Pinning the body also removes the page's scrollbar, and body's width:100%
+      // then resolves against a viewport that just got ~15px wider — the whole
+      // layout jumps sideways as the lightbox opens. Reclaim that gutter as
+      // padding; box-sizing is border-box, so it shrinks the content box by
+      // exactly the width the scrollbar was taking. Phones use overlay
+      // scrollbars, where the gutter measures 0 and nothing changes.
+      var gutter = window.innerWidth - document.documentElement.clientWidth;
       var b = document.body.style;
       b.position = "fixed";
       b.top = (-lockedAt) + "px";
@@ -2182,10 +2212,12 @@
       b.right = "0";
       b.width = "100%";
       b.overflow = "hidden";
+      if (gutter > 0) b.paddingRight = gutter + "px";
     }
     function unlockScroll() {
       var b = document.body.style;
       b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = ""; b.overflow = "";
+      b.paddingRight = "";
       // Jump straight back — a smooth scroll here would visibly slide the page.
       var prev = document.documentElement.style.scrollBehavior;
       document.documentElement.style.scrollBehavior = "auto";
@@ -2238,11 +2270,18 @@
         // Closing via the ✕, Escape or a tap outside leaves our entry sitting in
         // history — step back over it so one more Back press exits the site
         // normally rather than re-opening nothing.
-        if (!fromPopState) { try { history.back(); } catch (e) {} }
+        if (!fromPopState) {
+          backPending = true;
+          try { history.back(); } catch (e) { backPending = false; }
+        }
       }
     }
 
     window.addEventListener("popstate", function () {
+      // history.back() resolves a frame or two after it's called. Open another
+      // image in that window and this stale event would slam it straight shut,
+      // so the pop we asked for is consumed here rather than acted on.
+      if (backPending) { backPending = false; return; }
       if (lb.classList.contains("is-open")) close(true);
     });
 
