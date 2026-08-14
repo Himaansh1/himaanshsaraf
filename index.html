@@ -352,7 +352,7 @@
     font-style: italic;
     font-size: 1.3rem;
     line-height: 1.4;
-    color: var(--accent2);
+    color: var(--accent2-text);
   }
 
   /* ── Motivation ────────────────────────────────────────────── */
@@ -748,7 +748,7 @@
     display: block;
     font-family: var(--font-mono); font-size: .72rem; font-weight: 700;
     letter-spacing: .08em; text-transform: uppercase;
-    color: var(--accent2);
+    color: var(--accent2-text);
     margin-bottom: .35rem;
   }
   .tl-content h3 {
@@ -773,9 +773,11 @@
     .tl-item:nth-child(odd) .tl-dot,
     .tl-item:nth-child(even) .tl-dot { left: 0; right: auto; }
 
-    .tl-item:nth-child(3n+1) { --tl: var(--accent); }
-    .tl-item:nth-child(3n+2) { --tl: var(--accent2); }
-    .tl-item:nth-child(3n)   { --tl: var(--accent3); }
+    /* --tl drives the dot and card stripe (decorative, any contrast is fine);
+       --tl-text drives the date, which is .74rem body text and needs AA. */
+    .tl-item:nth-child(3n+1) { --tl: var(--accent);  --tl-text: var(--accent); }
+    .tl-item:nth-child(3n+2) { --tl: var(--accent2); --tl-text: var(--accent2-text); }
+    .tl-item:nth-child(3n)   { --tl: var(--accent3); --tl-text: var(--accent3-text); }
 
     .tl-dot {
       background: var(--tl);
@@ -787,7 +789,7 @@
       padding: 1rem 1.1rem 1.05rem;
     }
     .tl-date {
-      color: var(--tl);
+      color: var(--tl-text);
       font-size: .74rem;
       letter-spacing: .1em;
     }
@@ -922,7 +924,7 @@
     padding: .8rem 1.4rem;
     border-radius: 2px;
     border: 1px solid var(--accent2);
-    color: var(--accent2);
+    color: var(--accent2-text);
     transition: background-color .18s ease, color .18s ease, box-shadow .25s ease, transform .18s ease;
   }
   .contact-btn:hover {
@@ -1774,7 +1776,8 @@
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-cap">
   <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
   <figure class="lightbox-fig">
-    <!-- No src="" here: an empty src makes browsers re-request the page URL. -->
+    <!-- A transparent 1x1 placeholder, not src="": an empty src makes browsers
+         re-request the page URL, while omitting src entirely is invalid HTML. -->
     <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
     <figcaption id="lightbox-cap"></figcaption>
     <p class="lightbox-meaning" id="lightbox-meaning" hidden></p>
@@ -2318,9 +2321,9 @@
       var card = item.closest(".art-card") || item;
       var img = item.querySelector("img");
       if (!img) { card.remove(); pruneIfEmpty(); return; }
-      // No completeness check here: these images start with no src at all and
-      // are filled in after load, and an img without a src reports complete
-      // with zero width — which would delete every card on sight.
+      // Error-only, no completeness check: each image starts on a transparent
+      // 1x1 placeholder that always loads fine, and the real one is swapped in
+      // later. Testing naturalWidth here would just measure the placeholder.
       img.addEventListener("error", function () { card.remove(); pruneIfEmpty(); });
     });
   })();
@@ -2351,9 +2354,9 @@
       if (data) { img.src = data; }        // show the built-in copy immediately
       img.removeAttribute("data-art");
       // Then quietly try for the sharper file. If there was no embedded copy
-      // AND the file is missing too, the tile has nothing to show — drop it.
-      // Without this it would sit there as an empty box: with no src ever set,
-      // the img fires no error event, so the usual cleanup never runs.
+      // AND the file is missing too, the tile has nothing real to show — drop
+      // it. Without this it would sit there displaying the blank placeholder,
+      // which loads fine and so never triggers the error cleanup above.
       window.upgradeImage(
         "art/" + key + ".jpg",
         function (path) { img.src = path; },
